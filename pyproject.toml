@@ -1,0 +1,7 @@
+[project]
+name = "csai302-lab11-practice"
+version = "0.1.0"
+description = "CSAI302 Lab 11 practice: two-tier cache, error-bounded learned index, and item-to-item recommender"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []

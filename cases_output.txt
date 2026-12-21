@@ -1,0 +1,35 @@
+== Case 1: cold get, then the same key from a second app server
+  a.get(p1) -> tier=loader, loader calls=1
+  b.get(p1) -> tier=L2, value={'id': 'p1', 'price': 10}, loader calls=1
+  a stats={'l1_hits': 0, 'l2_hits': 0, 'loads': 1, 'negative_hits': 0}
+  b stats={'l1_hits': 0, 'l2_hits': 1, 'loads': 0, 'negative_hits': 0}
+
+== Case 2: 32 threads ask for one missing key while the loader takes 0.2 s
+  with single flight (one cache, 32 threads): loader calls=1, 208 ms
+  no single flight (32 caches, one per thread): loader calls=32, 204 ms
+  failing loader: loader calls=1, callers with the exception=32
+  next get after the failure tries the loader again: loader calls=2
+
+== Case 3: stale-fill race (load starts, another server invalidates, load finishes)
+  1. a.get(p7): misses L1 and L2, starts loading, read price 17
+  2. the database changes to 777 and b.invalidate(p7) bumps the key's generation
+  3. the load finishes and a's caller gets price 17
+  with rule 5: L2 holds the key? False
+  next a.get(p7) -> price 777, tier=loader
+  without rule 5: L2 would hold price 17 for l2_ttl=60 s
+
+== Case 4: a product that does not exist, looked up 1,000 times
+  with negative caching: loader calls=1, negative_hits=999
+  without negative caching (negative_ttl=0): loader calls=1000
+  t=0 get -> None, loader calls=1
+  t=4 the product is created; get -> None, loader calls=1
+  t=11 get -> {'id': 'new'}, loader calls=2, tier=loader
+
+== Case 5: learned index on 200,000 keys (same data as benchmark.py)
+  keys        eps  segments  avg probes  log2(n) max probes
+  sequential    8         1         5.0     17.6          5
+  sequential   64         1         8.0     17.6          8
+  uniform       8     1,035         5.2     17.6          6
+  uniform      64        17         8.0     17.6          9
+  lognormal     8     1,037         5.2     17.6          6
+  lognormal    64        60         8.0     17.6          9
