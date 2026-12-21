@@ -1,8 +1,8 @@
 # Practice 11 results
 
-All numbers below come from the files in this repository: `cases.py` (saved in
+All numbers below come from the files in this folder: `cases.py` (saved in
 `cases_output.txt`), `benchmark.py` (saved in `practice_dashboard.html`), and the two test
-suites. Commands were run with `uv run python <file>`.
+suites. Commands are run from the repository root with `uv run python labs/lab11/practice/<file>`.
 
 ## Representation choices
 
@@ -69,8 +69,9 @@ counts match the benchmark table below.
 
 ## Benchmark
 
-`uv run python benchmark.py` writes `practice_dashboard.html` (5 s on this machine). The
-counts are deterministic; the wall-clock column is not.
+`uv run python labs/lab11/practice/benchmark.py` writes `out/practice_dashboard.html` (5 s on
+this machine); the submitted copy is `practice_dashboard.html` in this folder. The counts are
+deterministic; the wall-clock column is not.
 
 ### Cache, 40,000 requests on 4 servers (1% writes, 2% missing ids)
 
@@ -99,7 +100,7 @@ for ids that do not exist.
 
 | case | loader calls | wall time |
 |---|---|---|
-| 32 threads, one cold key, 0.2 s loader | 1 | 209 ms |
+| 32 threads, one cold key, 0.2 s loader | 1 | 207 ms |
 
 One load, and the other 31 threads wait on the same flight, so the wall time is one loader
 latency rather than 32.
@@ -112,8 +113,8 @@ latency rather than 32.
 | sequential | 64 | 1 | 3,125 | 8.0 | 17.6 | 0.03 s |
 | uniform | 8 | 1,035 | 3,125 | 5.2 | 17.6 | 0.08 s |
 | uniform | 64 | 17 | 3,125 | 8.0 | 17.6 | 0.08 s |
-| lognormal | 8 | 1,037 | 3,125 | 5.2 | 17.6 | 0.08 s |
-| lognormal | 64 | 60 | 3,125 | 8.0 | 17.6 | 0.09 s |
+| lognormal | 8 | 1,037 | 3,125 | 5.2 | 17.6 | 0.07 s |
+| lognormal | 64 | 60 | 3,125 | 8.0 | 17.6 | 0.07 s |
 | uniform + 5,000 inserts | 32 | 20 | | | | 5 retrains |
 
 `eps` is the knob that trades index size for search work: on lognormal keys, 60 segments at
@@ -122,8 +123,8 @@ at both settings, and the segment count never approaches the 3,125 B+tree leaves
 count follows `eps`, not `n`: 5.0–5.2 at eps=8 and 8.0 at eps=64 against 17.6 for binary
 search over the 200,000 keys. The window is `2*eps+1` keys, so the bound is
 `ceil(log2(2*eps+1)) + 1` (6 at eps=8, 9 at eps=64), and the measured maxima of 5/6 and 8/9
-stay under it. Build time is 0.03 s for sequential keys and 0.08–0.09 s for the two random
-datasets (wall clock, this machine). The last row is the buffer at work: 5,000 inserts into a
+stay under it. Build time is 0.03 s for sequential keys and 0.07–0.08 s for the two random
+datasets (wall clock from the submitted dashboard run). The last row is the buffer at work: 5,000 inserts into a
 100,000-key index with `buffer_limit = 1,000` cause 5 retrains and leave 20 segments.
 
 ## Cache invariants
@@ -150,7 +151,8 @@ datasets (wall clock, this machine). The last row is the buffer at work: 5,000 i
 
 ## Learned index versus the lab's B+tree
 
-The lab's demo (`python labs/lab11/learned_index.py`) reports 18.8 comparisons per lookup for
+The lab's demo (`labs/lab11/learned_index.py` in the course repository; its output is saved
+here as `lab_demo_output.txt`) reports 18.8 comparisons per lookup for
 a bulk-loaded B+tree (height 3, 64 keys per leaf) on all four 200,000-key datasets, and 9.1 /
 13.4 / 13.8 / 15.7 comparisons for the lab's `PGMIndex` at eps=32 on sequential / uniform /
 lognormal / clustered keys. Those counters include the separator search at every level; my
@@ -184,12 +186,13 @@ address.
 
 ## Test evidence
 
-- `uv run python test_student.py` → `Ran 19 tests`, `OK`.
-- `uv run python test_extra.py` → `Ran 11 tests`, `OK`. It covers LRU eviction order, a
+- `uv run python labs/lab11/practice/test_student.py` → `Ran 19 tests`, `OK`.
+- `uv run python labs/lab11/practice/test_extra.py` → `Ran 11 tests`, `OK`. It covers LRU eviction order, a
   failing loader that is retried, a stale fill started on one instance and invalidated on
   another, `put` on one server read from another, `put` blocking an in-flight fill, negative
   entry expiry in both tiers, a shared exception in single flight, and learned-index edge
   cases (single key, buffer retrain, duplicate inserts).
-- `uv run python cases.py > cases_output.txt` → the five case rows above.
-- `uv run python benchmark.py` → `practice_dashboard.html` (the submitted copy is at the
-  repository root).
+- `uv run python labs/lab11/practice/cases.py > labs/lab11/practice/cases_output.txt` → the
+  five case rows above.
+- `uv run python labs/lab11/practice/benchmark.py` → `out/practice_dashboard.html`, copied to
+  `practice_dashboard.html` in this folder.

@@ -1,0 +1,21 @@
+== 200,000 keys per data set; average comparisons per lookup, and index size
+  data set             B+tree           single line             RMI 1,000            PGM eps=32
+  sequential  18.8 /    49.5 KB      7.8 /     0.0 KB      3.4 /    31.3 KB      9.1 /     0.1 KB
+                     height 3            max err 52             max err 6            4 segments
+  uniform     18.8 /    49.6 KB      9.7 /     0.0 KB      5.2 /    31.3 KB     13.4 /     1.8 KB
+                     height 3           max err 193            max err 18           75 segments
+  lognormal   18.8 /    49.6 KB     18.7 /     0.0 KB     11.2 /    31.3 KB     13.8 /     2.5 KB
+                     height 3     max err 2,544,442         max err 5,108          105 segments
+  clustered   18.8 /    49.6 KB     16.0 /     0.0 KB     12.5 /    31.3 KB     15.7 /     9.0 KB
+                     height 3        max err 16,780         max err 4,825          383 segments
+
+== PGM: the error bound trades index size for search work (lognormal keys)
+  eps=4     3,630 segments     85.1 KB   16.3 comparisons
+  eps=16      301 segments      7.1 KB   14.4 comparisons
+  eps=64       61 segments      1.4 KB   14.0 comparisons
+  eps=256      27 segments      0.6 KB   14.9 comparisons
+
+== Inserts break the model: positions shift, predictions drift
+  after 5,000 inserts (5%), the old model is off by up to 4,996 positions (bound was 32)
+  fixes: a sorted insert buffer that is searched first and merged by retraining (the
+  home practice builds this), or gaps left in the array so most inserts shift nothing (ALEX).

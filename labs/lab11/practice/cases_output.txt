@@ -5,8 +5,8 @@
   b stats={'l1_hits': 0, 'l2_hits': 1, 'loads': 0, 'negative_hits': 0}
 
 == Case 2: 32 threads ask for one missing key while the loader takes 0.2 s
-  with single flight (one cache, 32 threads): loader calls=1, 208 ms
-  no single flight (32 caches, one per thread): loader calls=32, 204 ms
+  with single flight (one cache, 32 threads): loader calls=1, 206 ms
+  no single flight (32 caches, one per thread): loader calls=32, 205 ms
   failing loader: loader calls=1, callers with the exception=32
   next get after the failure tries the loader again: loader calls=2
 
